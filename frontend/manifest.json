@@ -1,0 +1,23 @@
+{
+  "name": "Webtoon Translator IA",
+  "short_name": "WebtoonTR",
+  "description": "Téléchargement, traduction automatique en français et lecture hors-ligne de Webtoons.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0d0d0e",
+  "theme_color": "#121212",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://picsum.photos/192/192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://picsum.photos/512/512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

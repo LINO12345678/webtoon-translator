@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+easyocr
+opencv-python-headless
+numpy
+pillow
+requests
+beautifulsoup4
+google-generativeai
+python-dotenv
+httpx
+pydantic

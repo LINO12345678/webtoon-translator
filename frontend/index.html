@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Webtoon Translator PWA</title>
+    
+    <!-- Meta PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#121212">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://picsum.photos/192/192">
+    
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    
+    <!-- CONTENEUR PRINCIPAL DE L'APP -->
+    <div id="app">
+        
+        <!-- ==================== LOGIN VIEW ==================== -->
+        <section id="view-login" class="view active">
+            <div class="login-container">
+                <header class="app-header">
+                    <h1>Webtoon <span class="accent">Translator</span></h1>
+                    <p class="subtitle">Votre traducteur de mangas & webtoons intelligent</p>
+                </header>
+                
+                <div class="card login-card">
+                    <h2 id="login-title">Se Connecter</h2>
+                    <div class="form-group">
+                        <label for="input-username">Nom d'utilisateur</label>
+                        <input type="text" id="input-username" placeholder="Entrez votre nom d'utilisateur" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-password">Mot de passe</label>
+                        <input type="password" id="input-password" placeholder="Entrez votre mot de passe" autocomplete="current-password">
+                    </div>
+                    <div class="error-container" id="login-error-msg" style="display: none;"></div>
+                    
+                    <button id="btn-login-submit" class="btn btn-primary btn-large">
+                        <span>Se Connecter</span>
+                    </button>
+                    
+                    <div class="login-toggle-mode">
+                        <span id="login-toggle-text">Pas encore de compte ?</span>
+                        <a href="#" id="link-toggle-auth">Créer un compte</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ==================== DASHBOARD VIEW ==================== -->
+        <section id="view-dashboard" class="view">
+            <header class="app-header">
+                <div class="user-profile-bar" id="user-profile-header" style="display: none;">
+                    <span id="user-display-name">Bonjour, Invité</span>
+                    <button class="btn btn-secondary btn-small" id="btn-cloud-hosting" style="margin-left: 10px; border-color: var(--accent-blue); color: var(--accent-blue); background: rgba(0, 122, 255, 0.05); font-weight: 500;">☁️ Hébergement Cloud</button>
+                    <button class="btn btn-secondary btn-small" id="btn-logout">Déconnexion</button>
+                </div>
+                <h1>Webtoon <span class="accent">Translator</span></h1>
+                <p class="subtitle">Téléchargement & Traduction Automatique par IA</p>
+            </header>
+            
+            <div class="card add-series-card">
+                <h2>Ajouter une Série</h2>
+                <div class="input-group">
+                    <input type="text" id="input-series-url" placeholder="Coller l'URL de présentation du Webtoon (ou 'demo')" autocomplete="off">
+                    <select id="select-target-lang" class="select-lang">
+                        <option value="fr" selected>Français (FR)</option>
+                        <option value="en">English (EN)</option>
+                        <option value="es">Español (ES)</option>
+                        <option value="de">Deutsch (DE)</option>
+                        <option value="it">Italiano (IT)</option>
+                        <option value="pt">Português (PT)</option>
+                    </select>
+                    <button id="btn-add-series" class="btn btn-primary">
+                        <span>Ajouter</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="section-title">
+                <h2>Mes Webtoons</h2>
+            </div>
+            
+            <div class="collections-tabs-container">
+                <div id="collections-tabs" class="collections-tabs">
+                    <span class="tab-item active" data-id="all">Toutes</span>
+                </div>
+                <button id="btn-create-collection" class="btn btn-secondary btn-icon-small" title="Créer une Collection">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>
+                </button>
+                <button id="btn-delete-active-collection" class="btn btn-secondary btn-icon-small" title="Supprimer la Collection Active" style="display: none; color: var(--accent-red); border-color: rgba(255, 69, 58, 0.2);">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/></svg>
+                </button>
+            </div>
+            
+            <div id="series-list" class="grid-series">
+                <!-- Les cartes de séries seront injectées ici par JS -->
+                <div class="loading-placeholder">Chargement des séries...</div>
+            </div>
+        </section>
+        
+        <!-- ==================== DETAILS VIEW ==================== -->
+        <section id="view-details" class="view">
+            <div class="ghost-nav">
+                <button class="btn-back" onclick="showView('dashboard')">
+                    <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/></svg>
+                    <span>Retour</span>
+                </button>
+            </div>
+            
+            <div class="series-detail-header">
+                <div class="detail-cover-wrapper">
+                    <img id="detail-cover" src="" alt="Couverture">
+                </div>
+                <div class="detail-info">
+                    <h1 id="detail-title">Titre de la Série</h1>
+                    <p id="detail-status" class="status-badge">Statut: Idle</p>
+                    <div class="reading-mode-selector" style="margin-top: 10px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">Format de lecture :</span>
+                        <select id="select-reading-mode" class="select-lang" style="padding: 6px 12px; font-size: 0.85rem; width: auto; flex: none;">
+                            <option value="vertical">Webtoon (Défilement)</option>
+                            <option value="page">Manga (Page par page)</option>
+                        </select>
+                    </div>
+                    <button id="btn-download-all" class="btn btn-accent btn-large">
+                        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19.35,10.04C18.67,6.59 15.64,4 12,4C9.11,4 6.6,5.64 5.35,8.04C2.34,8.36 0,10.91 0,14C0,17.31 2.69,20 6,20H19C21.76,20 24,17.76 24,15C24,12.36 21.95,10.22 19.35,10.04M19,18H6C3.79,18 2,16.21 2,14C2,11.95 3.53,10.24 5.56,10.03L6.63,9.92L7.13,8.97C8.08,7.14 9.94,6 12,6C14.62,6 16.88,7.86 17.39,10.43L17.69,11.93L19.22,12.04C20.78,12.14 22,13.45 22,15C22,16.65 20.65,18 19,18M17,13H13V9H11V13H7L12,18L17,13Z"/></svg>
+                        <span>Tout Télécharger & Traduire</span>
+                    </button>
+                    <button id="btn-delete-series" class="btn btn-secondary" style="margin-top: 10px; color: var(--accent-red); border-color: rgba(255, 69, 58, 0.2); width: 100%;">
+                        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/></svg>
+                        <span>Supprimer cette Série</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card add-chapter-card" style="margin-top: 25px; margin-bottom: 10px;">
+                <h2 style="font-size: 1.1rem; margin-bottom: 12px; font-weight: 500;">Ajouter un Chapitre à cette Série</h2>
+                <div class="input-group">
+                    <input type="text" id="input-chapter-url" placeholder="Coller l'URL du chapitre MangaDex" autocomplete="off">
+                    <button id="btn-add-chapter" class="btn btn-primary">
+                        <span>Ajouter</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card collections-card" style="margin-top: 15px; margin-bottom: 20px;">
+                <h2 style="font-size: 1.1rem; margin-bottom: 12px; font-weight: 500;">Collections / Genres</h2>
+                <div id="series-collections-list" class="collections-checkbox-list">
+                    <!-- Les collections avec cases à cocher seront injectées ici par JS -->
+                    <div class="loading-placeholder" style="font-size: 0.9rem;">Chargement des collections...</div>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <h2>Chapitres</h2>
+            </div>
+            
+            <div id="chapters-list" class="list-chapters">
+                <!-- Les chapitres seront injectés ici par JS -->
+            </div>
+        </section>
+        
+        <!-- ==================== READER VIEW ==================== -->
+        <section id="view-reader" class="view reader-view-mode">
+            
+            <!-- GHOST UI: Menus flottants s'estompant -->
+            <div id="reader-top-bar" class="reader-overlay top-bar">
+                <button class="btn-icon btn-back" onclick="exitReader()">
+                    <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/></svg>
+                </button>
+                
+                <div class="reader-title-container">
+                    <span id="reader-chapter-title" class="reader-title">Chapitre 1</span>
+                </div>
+                
+                <div class="reader-actions">
+                    <!-- Zoom slider manuel -->
+                    <div class="zoom-control-inline">
+                        <span class="zoom-label">Zoom :</span>
+                        <input type="range" id="slider-zoom" min="100" max="300" value="100" step="5">
+                        <span id="txt-zoom-val">100%</span>
+                    </div>
+                    
+                    <!-- Format de lecture -->
+                    <button class="btn-icon" id="btn-toggle-reading-mode" title="Changer le format de lecture (Webtoon / Manga)">
+                        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M7,2H17A2,2 0 0,1 19,4V20A2,2 0 0,1 17,22H7A2,2 0 0,1 5,20V4A2,2 0 0,1 7,2M7,4V8H17V4H7M7,10V14H17V10H7M7,16V20H17V16H7Z"/></svg>
+                    </button>
+                    
+                    <!-- Bouton VO / VF -->
+                    <button class="btn-text" id="btn-toggle-vovf" title="Basculer VO (Original) / VF (Traduit)" style="margin-left: 5px; margin-right: 5px;">
+                        <span>VF</span>
+                    </button>
+                    
+                    <!-- Édition de traduction -->
+                    <button class="btn-icon" id="btn-edit-translation" title="Modifier les textes de cette page">
+                        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M14.06,9L15,9.94L5.92,19H5V18.06L14.06,9M17.66,3C17.41,3 17.15,3.1 16.96,3.29L15.13,5.12L18.88,8.87L20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18.17,3.09 17.92,3 17.66,3M14.06,6.19L3,17.25V21H6.75L17.81,9.94L14.06,6.19Z"/></svg>
+                    </button>
+                    
+                    <!-- Paramètres de Lecture -->
+                    <button class="btn-icon" id="btn-reader-settings" title="Paramètres de Lecture">
+                        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.47,5.34 14.86,5.08L14.48,2.42C14.44,2.18 14.24,2 14,2H10C9.76,2 9.56,2.18 9.52,2.42L9.14,5.08C8.53,5.34 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.95C7.96,18.34 8.53,18.66 9.14,18.92L9.52,21.58C9.56,21.82 9.76,22 10,22H14C14.24,22 14.44,21.82 14.48,21.58L14.86,18.92C15.47,18.66 16.04,18.34 16.56,17.95L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg>
+                    </button>
+                    
+                    <!-- Bouton Plein Écran -->
+                    <button class="btn-icon" id="btn-fullscreen" title="Plein Écran">
+                        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z"/></svg>
+                    </button>
+                    
+                    <!-- Mode Jour/Nuit -->
+                    <button class="btn-icon" id="btn-toggle-theme" title="Changer de thème">
+                        <svg id="theme-icon" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12,18C11.11,18 10.26,17.8 9.5,17.45C11.56,16.5 13,14.42 13,12C13,9.58 11.56,7.5 9.5,6.55C10.26,6.2 11.11,6 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z"/></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- CONTENEUR DES IMAGES DU WEBTOON (ZÉRO MARGE/PADDING) -->
+            <div id="reader-images-container" class="reader-scroll-container">
+                <!-- Les images seront injectées verticalement ici -->
+            </div>
+            
+            <!-- BARRE INFÉRIEURE DE NAVIGATION -->
+            <div id="reader-bottom-bar" class="reader-overlay bottom-bar">
+                <button id="btn-prev-chap" class="btn btn-secondary">
+                    <span>Précédent</span>
+                </button>
+                
+                <span id="reader-progress-indicator">Page 1/1</span>
+                
+                <button id="btn-next-chap" class="btn btn-primary">
+                    <span>Suivant</span>
+                </button>
+            </div>
+        </section>
+        
+        <!-- Modal Paramètres de Lecture -->
+        <div id="modal-reader-settings" class="modal">
+            <div class="modal-content card" style="max-width: 450px;">
+                <div class="modal-header">
+                    <h2>Paramètres de Lecture</h2>
+                    <span class="close-modal" onclick="closeReaderSettings()">&times;</span>
+                </div>
+                <div style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label for="select-settings-reading-mode">Format global :</label>
+                        <select id="select-settings-reading-mode" class="select-lang">
+                            <option value="vertical">Webtoon (Défilement continu)</option>
+                            <option value="page">Manga (Page par page)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="settings-direction-group" style="margin-top: 15px;">
+                        <label for="select-settings-reading-direction">Sens de lecture :</label>
+                        <select id="select-settings-reading-direction" class="select-lang">
+                            <option value="ltr">Gauche vers Droite (Normal)</option>
+                            <option value="rtl">Droite vers Gauche (Japonais)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label>Mode page (si activé) :</label>
+                        <label class="checkbox-container" style="display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer;">
+                            <input type="checkbox" id="chk-settings-double-page">
+                            <span>Afficher deux pages côte à côte (Double Page)</span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label for="select-settings-font">Police de caractères :</label>
+                        <select id="select-settings-font" class="select-lang">
+                            <option value="comic">Comic (Style BD)</option>
+                            <option value="sans">Sans-Serif (Rendu propre)</option>
+                            <option value="handwriting">Handwriting (Segoe / Cursive)</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="saveReaderSettings()" style="width: 100%; margin-top: 25px;">
+                        Enregistrer les préférences
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Édition de Traduction -->
+        <div id="modal-edit-translation" class="modal">
+            <div class="modal-content card" style="max-width: 600px; max-height: 85vh; display: flex; flex-direction: column;">
+                <div class="modal-header" style="flex: none;">
+                    <h2>Modifier les textes de la page</h2>
+                    <span class="close-modal" onclick="closeEditTranslation()">&times;</span>
+                </div>
+                <div id="edit-translation-fields" style="flex: 1; overflow-y: auto; padding: 15px 5px; margin-top: 15px;">
+                    <!-- Les champs texte dynamiques seront injectés ici par le JS -->
+                </div>
+                <div style="flex: none; margin-top: 15px; display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" onclick="closeEditTranslation()" style="flex: 1;">Annuler</button>
+                    <button class="btn btn-primary" id="btn-save-translation" style="flex: 2;">
+                        <span>Mettre à jour la Page</span>
+                    </button>
+                </div>
+            </div>
+        <!-- Modal Choix d'Hébergement & Déploiement Cloud -->
+        <div id="modal-cloud-setup" class="modal">
+            <div class="modal-content card" style="max-width: 600px; max-height: 85vh; display: flex; flex-direction: column;">
+                <div class="modal-header" style="flex: none;">
+                    <h2>Configuration & Déploiement Cloud</h2>
+                    <span class="close-modal" onclick="closeCloudSetup()">&times;</span>
+                </div>
+                
+                <div style="flex: 1; overflow-y: auto; padding: 10px 5px; margin-top: 15px;">
+                    <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 20px;">
+                        Pour que vos collaborateurs puissent utiliser l'application 24h/24 sans dépendre de l'état de votre propre ordinateur, vous pouvez la déployer sur le cloud. Choisissez l'option qui vous convient :
+                    </p>
+                    
+                    <!-- Option 1 : Fly.io -->
+                    <div class="card" style="border: 1px solid rgba(0, 122, 255, 0.2); background: rgba(0, 122, 255, 0.02); margin-bottom: 20px; padding: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h3 style="margin: 0; color: var(--accent-blue);">Option 1 : Fly.io (Recommandé - Persistant)</h3>
+                            <span class="badge" style="background: var(--accent-blue); color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold;">Stable</span>
+                        </div>
+                        <p style="font-size: 0.85rem; line-height: 1.4; margin-bottom: 10px;">
+                            <strong>Avantage :</strong> Les chapitres traduits et la base de données restent stockés de façon permanente sur un disque virtuel gratuit (limité à 3 Go).
+                            <br><strong>Condition :</strong> Nécessite de renseigner une carte bancaire lors de l'inscription pour éviter les abus (aucun prélèvement en restant dans l'offre gratuite).
+                        </p>
+                        <div style="background: rgba(255, 255, 255, 0.05); padding: 8px 12px; border-radius: 6px; font-family: monospace; font-size: 0.8rem; margin-bottom: 10px;">
+                            # Commande pour déployer sur Fly.io :<br>
+                            fly launch && fly deploy
+                        </div>
+                        <a href="https://fly.io" target="_blank" class="btn btn-secondary btn-small" style="display: inline-flex; align-items: center; gap: 5px;">
+                            Créer un compte Fly.io ➔
+                        </a>
+                    </div>
+                    
+                    <!-- Option 2 : Render.com -->
+                    <div class="card" style="border: 1px solid rgba(255, 69, 58, 0.2); background: rgba(255, 69, 58, 0.02); margin-bottom: 20px; padding: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h3 style="margin: 0; color: var(--accent-red);">Option 2 : Render.com (Simple - Éphémère)</h3>
+                            <span class="badge" style="background: var(--accent-red); color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold;">Sans Carte</span>
+                        </div>
+                        <p style="font-size: 0.85rem; line-height: 1.4; margin-bottom: 10px;">
+                            <strong>Avantage :</strong> Entièrement gratuit, s'active en 1 clic en liant votre dépôt GitHub, sans aucune carte de crédit demandée.
+                            <br><strong>Limite :</strong> Le stockage est éphémère. Si le serveur s'arrête (au moins une fois par 24h), tous vos scans traduits locaux seront effacés.
+                        </p>
+                        <a href="https://render.com" target="_blank" class="btn btn-secondary btn-small" style="display: inline-flex; align-items: center; gap: 5px;">
+                            Découvrir Render ➔
+                        </a>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                        <label for="select-active-hosting-mode" style="font-weight: 600; display: block; margin-bottom: 8px;">Votre choix d'hébergement actuel :</label>
+                        <select id="select-active-hosting-mode" class="select-lang" style="width: 100%;">
+                            <option value="local">Hébergement Local (Sur mon PC actuel)</option>
+                            <option value="fly">Fly.io (Cloud Persistant)</option>
+                            <option value="render">Render.com (Cloud Éphémère)</option>
+                        </select>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">
+                            Ce choix sert d'indicateur de configuration et peut être modifié à tout moment.
+                        </p>
+                    </div>
+                </div>
+                
+                <div style="flex: none; display: flex; gap: 10px; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <button class="btn btn-secondary" onclick="closeCloudSetup()" style="flex: 1;">Fermer</button>
+                    <button class="btn btn-primary" onclick="saveCloudSetup()" style="flex: 2;">
+                        <span>Enregistrer le Choix</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
